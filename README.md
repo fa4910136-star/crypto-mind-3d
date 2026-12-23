@@ -1,13 +1,10 @@
-
 # 🧠 Crypto Mind 3D — Open-Source Educational Brain & Logic Trainer
-
-[![Live Demo](https://shields.io)](https://github.io)
-[![License: MIT](https://shields.io)](https://opensource.org)
-[![Open Source](https://shields.io)](https://github.com)
 
 **Crypto Mind 3D** is a lightweight, zero-dependency, single-file HTML5 educational puzzle game built to train memory, logical sequencing, and mental math while introducing players to core cryptography and Web3 security concepts.
 
-🎮 **Play Live Now:** [https://github.io](https://github.io)
+- 🎮 **Play Live Demo:** https://github.io
+- 💻 **Source Code:** https://github.com
+- 📜 **License:** MIT License (100% Free & Open Source)
 
 ---
 
@@ -37,4 +34,4 @@
 This template is part of an open-source initiative dedicated to providing free, ad-free educational tools and starter game kits for indie developers, students, and educators worldwide.
 
 - **License:** Distributed under the **MIT License**. Free to use, modify, and share.
-- **Support Our Open-Source Work:** [Support on Giveth](https://giveth.io)
+- **Support Our Open-Source Work:** https://giveth.io/
