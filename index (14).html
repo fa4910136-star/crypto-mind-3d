@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CRYPTO MIND 3D - Educational Logic & Pattern Trainer</title>
+  <style>
+    :root {
+      --bg-dark: #060913;
+      --card-bg: rgba(15, 22, 42, 0.78);
+      --primary: #00f5d4;
+      --secondary: #8b5cf6;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at 50% 15%, #16213e 0%, #090d16 55%, #04060b 100%);
+      color: #f8fafc;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    /* Ambient 3D Floating Orbs Background */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      animation: floatOrb 10s infinite alternate ease-in-out;
+    }
+    .orb-1 { width: 260px; height: 260px; background: #00f5d4; top: -60px; left: -60px; }
+    .orb-2 { width: 300px; height: 300px; background: #7c3aed; bottom: -80px; right: -60px; animation-delay: -5s; }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 40px) scale(1.15); }
+    }
+
+    /* Top Navigation & Stats */
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+      gap: 6px;
+      position: relative;
+    }
+    .pill {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+    .pill strong { color: var(--primary); font-size: 0.95rem; }
+    .action-btn {
+      background: rgba(15, 22, 42, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(0, 245, 212, 0.5);
+      color: #fff;
+      padding: 7px 13px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+      box-shadow: 0 4px 15px rgba(0, 245, 212, 0.2);
+    }
+    .action-btn:active { transform: scale(0.92); background: var(--primary); color: #060913; }
+
+    /* Main Arena */
+    .arena {
+      width: 100%;
+      max-width: 480px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      gap: 16px;
+    }
+
+    /* Level Progress & Timer Bar */
+    .status-panel {
+      width: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    .status-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .level-tag {
+      background: linear-gradient(90deg, rgba(0, 245, 212, 0.18), rgba(139, 92, 246, 0.18));
+      border: 1px solid rgba(0, 245, 212, 0.4);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 12px;
+      letter-spacing: 0.5px;
+    }
+    .timer-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00f5d4, #8b5cf6);
+      border-radius: 10px;
+      transition: width 0.1s linear, background 0.3s ease;
+    }
+
+    /* Instruction Banner */
+    .prompt-box {
+      text-align: center;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .prompt-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+    .prompt-sub {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+    /* 3D Perspective Isometric Grid */
+    .board-wrapper {
+      perspective: 900px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 6px 0;
+    }
+    .grid-3d {
+      display: grid;
+      gap: 11px;
+      padding: 15px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      transform: rotateX(12deg);
+      transform-style: preserve-3d;
+      transition: transform 0.35s ease;
+    }
+
+    /* Tactile 3D Extruded Tiles */
+    .tile {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 7px 0 #060a14, 0 12px 20px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #f8fafc;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background 0.2s ease;
+    }
+    .tile:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #060a14, 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+    .tile.lit {
+      background: linear-gradient(135deg, #00f5d4, #00bbf9);
+      color: #04060d;
+      box-shadow: 0 7px 0 #008b7a, 0 0 28px rgba(0, 245, 212, 0.75);
+      transform: translateY(-3px) scale(1.03);
+    }
+    .tile.correct {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 7px 0 #065f46, 0 0 24px rgba(16, 185, 129, 0.65);
+    }
+    .tile.wrong {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      box-shadow: 0 7px 0 #7f1d1d, 0 0 24px rgba(239, 68, 68, 0.7);
+      animation: shakeTile 0.35s ease;
+    }
+    @keyframes shakeTile {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Bottom Educational Tip Card */
+    .tip-card {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 10;
+    }
+    .tip-icon {
+      font-size: 1.2rem;
+      background: rgba(139, 92, 246, 0.25);
+      padding: 6px;
+      border-radius: 10px;
+    }
+
+    /* Fullscreen Modal Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 13, 0.88);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 20px;
+      transition: opacity 0.25s ease;
+    }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+    .modal-card {
+      background: linear-gradient(160deg, rgba(22, 30, 54, 0.96), rgba(9, 13, 24, 0.98));
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      border-radius: 28px;
+      padding: 28px 22px;
+      max-width: 410px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 245, 212, 0.15);
+      margin-top: 32px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(0, 245, 212, 0.14);
+      color: var(--primary);
+      border: 1px solid rgba(0, 245, 212, 0.4);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      margin-bottom: 12px;
+    }
+    .modal-card h1 {
+      font-size: 1.8rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #00f5d4, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .modal-card p {
+      color: #94a3b8;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    /* Direct Language Selector Pills inside Modal */
+    .lang-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .lang-choice {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #cbd5e1;
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-choice.active {
+      background: rgba(0, 245, 212, 0.2);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.3);
+    }
+
+    .primary-cta {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #00f5d4, #00bbf9);
+      color: #04060d;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #008b7a, 0 14px 25px rgba(0, 245, 212, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .primary-cta:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #008b7a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Top HUD -->
+  <header class="header">
+    <div class="pill"><span id="lblLevel">LVL</span> <strong id="valLevel">1</strong></div>
+    <div class="pill"><span id="lblScore">PTS</span> <strong id="valScore">0</strong></div>
+    <div class="pill">❤️ <strong id="valLives">3</strong></div>
+    <button type="button" class="action-btn" id="btnSound">🔊</button>
+    <button type="button" class="action-btn" id="btnLang">EN 🌐</button>
+  </header>
+
+  <!-- Main Interactive Arena -->
+  <main class="arena">
+    <div class="status-panel">
+      <div class="status-top">
+        <span class="level-tag" id="modeBadge">MEMORY MATRIX</span>
+        <span id="stageCounter">Stage 1 / 3</span>
+      </div>
+      <div class="timer-track">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-title" id="promptTitle">Watch the Pattern...</div>
+      <div class="prompt-sub" id="promptSub">Memorize the glowing 3D tiles</div>
+    </div>
+
+    <div class="board-wrapper">
+      <div class="grid-3d" id="grid3d"></div>
+    </div>
+  </main>
+
+  <!-- Educational Fact Footer -->
+  <footer class="tip-card">
+    <div class="tip-icon">💡</div>
+    <div id="eduTip">Cryptographic keys rely on unique mathematical sequences and memory patterns!</div>
+  </footer>
+
+  <!-- Start / Level Complete / Game Over Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal-card">
+      <div class="badge" id="modalBadge">OPEN-SOURCE BRAIN & LOGIC KIT</div>
+      <h1 id="modalTitle">CRYPTO MIND 3D</h1>
+      <p id="modalDesc">Train your memory, number sequencing, and logic through progressive 3D touch puzzles!</p>
+      
+      <div class="lang-pills" id="langPills">
+        <button type="button" class="lang-choice active" data-lang="0">English</button>
+        <button type="button" class="lang-choice" data-lang="1">Español</button>
+        <button type="button" class="lang-choice" data-lang="2">Français</button>
+        <button type="button" class="lang-choice" data-lang="3">العربية</button>
+      </div>
+
+      <button type="button" class="primary-cta" id="btnStart">TAP TO START</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. MULTI-LANGUAGE LOCALIZATION (EN / ES / FR / AR)
+       ========================================================= */
+    const LANGS = {
+      en: {
+        code: "EN 🌐",
+        dir: "ltr",
+        lvl: "LVL",
+        pts: "PTS",
+        stage: "Stage",
+        badge: "OPEN-SOURCE BRAIN & LOGIC KIT",
+        title: "CRYPTO MIND 3D",
+        desc: "Train your memory, number sequencing, and logic through progressive 3D touch puzzles!",
+        start: "TAP TO START",
+        overTitle: "TRAINING COMPLETE",
+        overDesc: "Great brain workout! Final Score: ",
+        retry: "PLAY AGAIN",
+        modeMem: "🧠 MEMORY MATRIX",
+        modeNum: "🔢 ASCENDING ORDER",
+        modeMath: "⚡ QUICK LOGIC",
+        watch: "Watch the glowing sequence...",
+        repeat: "Tap the tiles in the exact order!",
+        ascTitle: "Tap numbers from LOWEST to HIGHEST",
+        ascSub: "Find the smallest number first",
+        mathTitle: "Solve & Tap the Answer:",
+        mathSub: "Quick mental calculation!",
+        tips: [
+          "Public-key cryptography uses prime numbers to secure digital wallets.",
+          "Pattern recognition strengthens neural pathways and short-term memory.",
+          "Ascending sorting algorithms are the backbone of fast computer databases.",
+          "Every blockchain block links to the previous one using a unique hash."
+        ]
+      },
+      es: {
+        code: "ES 🌐",
+        dir: "ltr",
+        lvl: "NVL",
+        pts: "PTS",
+        stage: "Fase",
+        badge: "KIT EDUCATIVO DE LÓGICA 3D",
+        title: "MENTE CRIPTO 3D",
+        desc: "¡Entrena tu memoria, secuencia numérica y lógica con retos táctiles progresivos en 3D!",
+        start: "TOCA PARA JUGAR",
+        overTitle: "ENTRENAMIENTO TERMINADO",
+        overDesc: "¡Buen ejercicio mental! Puntuación: ",
+        retry: "JUGAR DE NUEVO",
+        modeMem: "🧠 MATRIZ DE MEMORIA",
+        modeNum: "🔢 ORDEN ASCENDENTE",
+        modeMath: "⚡ LÓGICA RÁPIDA",
+        watch: "Observa la secuencia iluminada...",
+        repeat: "¡Toca las fichas en el mismo orden!",
+        ascTitle: "Toca de MENOR a MAYOR",
+        ascSub: "Encuentra primero el número más bajo",
+        mathTitle: "Resuelve y toca la respuesta:",
+        mathSub: "¡Cálculo mental rápido!",
+        tips: [
+          "La criptografía usa números primos para proteger carteras digitales.",
+          "Reconocer patrones fortalece la memoria a corto plazo.",
+          "Los algoritmos de ordenamiento hacen rápidas las bases de datos.",
+          "Cada bloque se conecta al anterior mediante un código único."
+        ]
+      },
+      fr: {
+        code: "FR 🌐",
+        dir: "ltr",
+        lvl: "NIV",
+        pts: "PTS",
+        stage: "Étape",
+        badge: "KIT ÉDUCATIF LOGIQUE 3D",
+        title: "CRYPTO MIND 3D",
+        desc: "Entraînez votre mémoire et votre logique avec des défis tactiles progressifs en 3D !",
+        start: "TOUCHER POUR JOUER",
+        overTitle: "ENTRAÎNEMENT TERMINÉ",
+        overDesc: "Excellent travail cérébral ! Score : ",
+        retry: "REJOUER",
+        modeMem: "🧠 MATRICE MÉMOIRE",
+        modeNum: "🔢 ORDRE CROISSANT",
+        modeMath: "⚡ LOGIQUE RAPIDE",
+        watch: "Observez la séquence lumineuse...",
+        repeat: "Touchez les tuiles dans le même ordre !",
+        ascTitle: "Touchez du PLUS PETIT au PLUS GRAND",
+        ascSub: "Trouvez d'abord le plus petit nombre",
+        mathTitle: "Résolvez et touchez la réponse :",
+        mathSub: "Calcul mental rapide !",
+        tips: [
+          "La cryptographie utilise des nombres premiers pour sécuriser les données.",
+          "La reconnaissance de motifs renforce la mémoire active.",
+          "Les algorithmes de tri accélèrent les bases de données mondiales.",
+          "Chaque bloc est lié au précédent par une empreinte numérique unique."
+        ]
+      },
+      ar: {
+        code: "AR 🌐",
+        dir: "rtl",
+        lvl: "مستوى",
+        pts: "نقاط",
+        stage: "مرحلة",
+        badge: "لعبة تعليمية مفتوحة المصدر",
+        title: "تحدي الذكاء ثلاثي الأبعاد",
+        desc: "درّب ذاكرتك وسرعة البديهة والترتيب المنطقي عبر ألغاز لمس ثلاثية الأبعاد متدرجة الصعوبة!",
+        start: "اضغط للبدء",
+        overTitle: "انتهى التحدي",
+        overDesc: "تمرين رائع للعقل! مجموع نقاطك: ",
+        retry: "العب مجدداً",
+        modeMem: "🧠 مصفوفة الذاكرة",
+        modeNum: "🔢 الترتيب التصاعدي",
+        modeMath: "⚡ الحساب السريع",
+        watch: "راقب تسلسل المربعات المضيئة...",
+        repeat: "المس المربعات بنفس الترتيب!",
+        ascTitle: "رتّب الأرقام من الأصغر إلى الأكبر",
+        ascSub: "ابدأ بلمس الرقم الأصغر أولاً",
+        mathTitle: "احسب والمس الإجابة الصحيحة:",
+        mathSub: "تحدي الحساب الذهني السريع!",
+        tips: [
+          "التشفير الرقمي يعتمد على الأعداد الأولية لحماية المحافظ والبيانات.",
+          "تذكر الأنماط البصرية يقوي الذاكرة قصيرة المدى والتركيز.",
+          "خوارزميات الترتيب التصاعدي هي أساس عمل قواعد البيانات السريعة.",
+          "كل كتلة في البلوكتشين ترتبط بالتي قبلها ببصمة رقمية فريدة."
+        ]
+      }
+    };
+
+    const LANG_ORDER = ["en", "es", "fr", "ar"];
+    let currentLangIdx = 0;
+    let gameEnded = false;
+    let level = 1;
+    let stage = 1;
+    let score = 0;
+    let lives = 3;
+    let currentMode = "memory";
+    let currentMathExpr = "";
+
+    function t() { return LANGS[LANG_ORDER[currentLangIdx]]; }
+
+    function setLanguage(idx) {
+      currentLangIdx = idx;
+      const l = t();
+      document.documentElement.dir = l.dir;
+      document.getElementById("btnLang").textContent = l.code;
+      document.getElementById("lblLevel").textContent = l.lvl;
+      document.getElementById("lblScore").textContent = l.pts;
+      document.getElementById("modalBadge").textContent = l.badge;
+      document.getElementById("stageCounter").textContent = `${l.stage} ${stage} / 3`;
+
+      document.querySelectorAll(".lang-choice").forEach((btn, i) => {
+        btn.classList.toggle("active", i === currentLangIdx);
+      });
+
+      if (!gameEnded) {
+        document.getElementById("modalTitle").textContent = l.title;
+        document.getElementById("modalDesc").textContent = l.desc;
+        document.getElementById("btnStart").textContent = l.start;
+      } else {
+        document.getElementById("modalTitle").textContent = l.overTitle;
+        document.getElementById("modalDesc").textContent = l.overDesc + score;
+        document.getElementById("btnStart").textContent = l.retry;
+      }
+
+      if (currentMode === "memory") {
+        document.getElementById("modeBadge").textContent = l.modeMem;
+        document.getElementById("promptTitle").textContent = inputLocked ? l.watch : l.repeat;
+      } else if (currentMode === "ascending") {
+        document.getElementById("modeBadge").textContent = l.modeNum;
+        document.getElementById("promptTitle").textContent = l.ascTitle;
+        document.getElementById("promptSub").textContent = l.ascSub;
+      } else if (currentMode === "math") {
+        document.getElementById("modeBadge").textContent = l.modeMath;
+        document.getElementById("promptTitle").textContent = `${l.mathTitle} [ ${currentMathExpr} ]`;
+        document.getElementById("promptSub").textContent = l.mathSub;
+      }
+
+      document.getElementById("eduTip").textContent = l.tips[(level - 1) % l.tips.length];
+    }
+
+    document.getElementById("btnLang").addEventListener("click", () => {
+      setLanguage((currentLangIdx + 1) % LANG_ORDER.length);
+      playTone(600, 0.08, "sine");
+    });
+
+    document.querySelectorAll(".lang-choice").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setLanguage(Number(btn.dataset.lang));
+        playTone(600, 0.08, "sine");
+      });
+    });
+
+    /* =========================================================
+       2. PROCEDURAL SOUND EFFECTS (Web Audio API)
+       ========================================================= */
+    let audioCtx = null;
+    let muted = false;
+
+    function playTone(freq, duration = 0.14, type = "sine") {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    document.getElementById("btnSound").addEventListener("click", (e) => {
+      muted = !muted;
+      e.target.textContent = muted ? "🔇" : "🔊";
+    });
+
+    /* =========================================================
+       3. PROGRESSIVE GAME ENGINE (Enhanced Challenge Curve)
+       ========================================================= */
+    const gridEl = document.getElementById("grid3d");
+    const timerFill = document.getElementById("timerFill");
+    const promptTitle = document.getElementById("promptTitle");
+    const promptSub = document.getElementById("promptSub");
+    const modeBadge = document.getElementById("modeBadge");
+    const stageCounter = document.getElementById("stageCounter");
+
+    let inputLocked = true;
+    let timerInterval = null;
+    let timeLeft = 100;
+
+    let targetSequence = [];
+    let userStep = 0;
+    let sortedTargets = [];
+    let mathAnswer = 0;
+
+    function startGame() {
+      level = 1;
+      stage = 1;
+      score = 0;
+      lives = 3;
+      gameEnded = false;
+      syncHUD();
+      document.getElementById("overlay").classList.add("hidden");
+      playTone(520, 0.18, "triangle");
+      setupStage();
+    }
+
+    function syncHUD() {
+      document.getElementById("valLevel").textContent = level;
+      document.getElementById("valScore").textContent = score;
+      document.getElementById("valLives").textContent = lives;
+      stageCounter.textContent = `${t().stage} ${stage} / 3`;
+      document.getElementById("eduTip").textContent = t().tips[(level - 1) % t().tips.length];
+    }
+
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+    }
+
+    function startTimer(seconds) {
+      stopTimer();
+      timeLeft = 100;
+      timerFill.style.width = "100%";
+      timerFill.style.background = "linear-gradient(90deg, #00f5d4, #8b5cf6)";
+      const stepMs = 50;
+      const decrement = (stepMs / (seconds * 1000)) * 100;
+
+      timerInterval = setInterval(() => {
+        timeLeft -= decrement;
+        timerFill.style.width = Math.max(0, timeLeft) + "%";
+        if (timeLeft < 30) {
+          timerFill.style.background = "linear-gradient(90deg, #f59e0b, #ef4444)";
+        }
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleMistake();
+        }
+      }, stepMs);
+    }
+
+    function buildGrid(cols, rows, labels = []) {
+      gridEl.innerHTML = "";
+      gridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      const total = cols * rows;
+      const tileSize = cols === 4 ? "62px" : "74px";
+
+      for (let i = 0; i < total; i++) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.style.width = tileSize;
+        tile.style.height = tileSize;
+        tile.dataset.idx = i;
+        tile.textContent = labels[i] !== undefined ? labels[i] : "";
+        tile.addEventListener("pointerdown", () => onTileTap(i, tile));
+        gridEl.appendChild(tile);
+      }
+    }
+
+    function setupStage() {
+      stopTimer();
+      inputLocked = true;
+      syncHUD();
+
+      const modes = ["memory", "ascending", "math"];
+      currentMode = modes[(stage - 1) % 3];
+
+      // Faster grid expansion: 4x3 starting Level 2, 4x4 starting Level 3
+      const gridCols = level >= 2 ? 4 : 3;
+      const gridRows = level >= 3 ? 4 : 3;
+      const totalTiles = gridCols * gridRows;
+
+      if (currentMode === "memory") {
+        modeBadge.textContent = t().modeMem;
+        promptTitle.textContent = t().watch;
+        promptSub.textContent = "";
+        buildGrid(gridCols, gridRows);
+
+        // Longer initial sequence (starts at 4 steps, grows +1 per level)
+        const seqLen = Math.min(totalTiles - 1, 3 + level);
+        targetSequence = [];
+        while (targetSequence.length < seqLen) {
+          const r = Math.floor(Math.random() * totalTiles);
+          if (targetSequence[targetSequence.length - 1] !== r) targetSequence.push(r);
+        }
+        userStep = 0;
+        playSequence();
+
+      } else if (currentMode === "ascending") {
+        modeBadge.textContent = t().modeNum;
+        promptTitle.textContent = t().ascTitle;
+        promptSub.textContent = t().ascSub;
+
+        // More numbers to sort (starts at 5 numbers, up to 14)
+        const count = Math.min(totalTiles, 4 + level);
+        const nums = new Set();
+        const maxNum = 35 + level * 20;
+        while (nums.size < count) {
+          nums.add(Math.floor(Math.random() * maxNum) + 1);
+        }
+        const numArr = Array.from(nums);
+        sortedTargets = [...numArr].sort((a, b) => a - b);
+        userStep = 0;
+
+        const slots = Array(totalTiles).fill("");
+        const indices = [...Array(totalTiles).keys()].sort(() => Math.random() - 0.5);
+        numArr.forEach((val, idx) => {
+          slots[indices[idx]] = val;
+        });
+
+        buildGrid(gridCols, gridRows, slots);
+        inputLocked = false;
+        // Tighter timer for higher tension
+        startTimer(Math.max(4.5, 9.5 - level * 0.6));
+
+      } else if (currentMode === "math") {
+        modeBadge.textContent = t().modeMath;
+        const a = Math.floor(Math.random() * (10 + level * 6)) + 4;
+        const b = Math.floor(Math.random() * (8 + level * 4)) + 3;
+        const c = Math.floor(Math.random() * 9) + 2;
+
+        let expr = "";
+        if (level === 1) {
+          const useMult = Math.random() > 0.45;
+          expr = useMult ? `${a} × ${b}` : `${a} + ${b}`;
+          mathAnswer = useMult ? a * b : a + b;
+        } else {
+          // Two-step arithmetic from Level 2+ (e.g., 6 × 4 + 7)
+          const multPart = Math.floor(Math.random() * (6 + level * 2)) + 3;
+          const multBy = Math.floor(Math.random() * 7) + 3;
+          expr = `${multPart} × ${multBy} + ${c}`;
+          mathAnswer = multPart * multBy + c;
+        }
+        currentMathExpr = expr;
+
+        promptTitle.textContent = `${t().mathTitle} [ ${currentMathExpr} ]`;
+        promptSub.textContent = t().mathSub;
+
+        // Generate deceptive distractor options close to the real answer
+        const options = new Set([mathAnswer]);
+        while (options.size < totalTiles) {
+          const delta = (Math.floor(Math.random() * 6) + 1) * (Math.random() > 0.5 ? 1 : -1);
+          const fake = mathAnswer + delta;
+          if (fake > 0 && fake !== mathAnswer) options.add(fake);
+        }
+        const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+        buildGrid(gridCols, gridRows, shuffled);
+        inputLocked = false;
+        startTimer(Math.max(4.0, 8.0 - level * 0.5));
+      }
+    }
+
+    function playSequence() {
+      const tiles = gridEl.querySelectorAll(".tile");
+      let i = 0;
+      // Snappier flash speed for memory sequence
+      const speedMs = Math.max(240, 480 - level * 35);
+
+      const interval = setInterval(() => {
+        if (i >= targetSequence.length) {
+          clearInterval(interval);
+          promptTitle.textContent = t().repeat;
+          inputLocked = false;
+          startTimer(Math.max(4.0, 8.5 - level * 0.45));
+          return;
+        }
+        const tileIdx = targetSequence[i];
+        const tile = tiles[tileIdx];
+        tile.classList.add("lit");
+        playTone(340 + i * 70, 0.18, "triangle");
+        setTimeout(() => tile.classList.remove("lit"), speedMs * 0.6);
+        i++;
+      }, speedMs);
+    }
+
+    function onTileTap(idx, tile) {
+      if (inputLocked) return;
+
+      if (currentMode === "memory") {
+        if (idx === targetSequence[userStep]) {
+          tile.classList.add("correct");
+          playTone(440 + userStep * 80, 0.14, "sine");
+          setTimeout(() => tile.classList.remove("correct"), 220);
+          userStep++;
+          if (userStep >= targetSequence.length) {
+            completeStage();
+          }
+        } else {
+          tile.classList.add("wrong");
+          setTimeout(() => tile.classList.remove("wrong"), 350);
+          handleMistake();
+        }
+
+      } else if (currentMode === "ascending") {
+        const val = Number(tile.textContent);
+        if (!tile.textContent || tile.classList.contains("correct")) return;
+
+        if (val === sortedTargets[userStep]) {
+          tile.classList.add("correct");
+          playTone(460 + userStep * 65, 0.14, "sine");
+          userStep++;
+          if (userStep >= sortedTargets.length) {
+            completeStage();
+          }
+        } else {
+          tile.classList.add("wrong");
+          setTimeout(() => tile.classList.remove("wrong"), 350);
+          handleMistake();
+        }
+
+      } else if (currentMode === "math") {
+        const val = Number(tile.textContent);
+        if (val === mathAnswer) {
+          tile.classList.add("correct");
+          completeStage();
+        } else {
+          tile.classList.add("wrong");
+          setTimeout(() => tile.classList.remove("wrong"), 350);
+          handleMistake();
+        }
+      }
+    }
+
+    function completeStage() {
+      inputLocked = true;
+      stopTimer();
+      const bonus = Math.round(timeLeft * 0.5) + level * 25;
+      score += bonus;
+      playTone(740, 0.22, "triangle");
+      setTimeout(() => playTone(980, 0.28, "triangle"), 110);
+
+      stage++;
+      if (stage > 3) {
+        stage = 1;
+        level++;
+      }
+      syncHUD();
+      setTimeout(setupStage, 550);
+    }
+
+    function handleMistake() {
+      inputLocked = true;
+      stopTimer();
+      lives--;
+      playTone(160, 0.35, "sawtooth");
+      syncHUD();
+
+      if (lives <= 0) {
+        gameEnded = true;
+        setLanguage(currentLangIdx);
+        document.getElementById("overlay").classList.remove("hidden");
+      } else {
+        setTimeout(setupStage, 650);
+      }
+    }
+
+    document.getElementById("btnStart").addEventListener("click", startGame);
+    setLanguage(0);
+  </script>
+</body>
+</html>
