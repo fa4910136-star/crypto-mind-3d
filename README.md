@@ -2,8 +2,10 @@
 
 **Crypto Mind 3D** is a lightweight, zero-dependency, single-file HTML5 educational puzzle game built to train memory, logical sequencing, and mental math while introducing players to core cryptography and Web3 security concepts.
 
-- 🎮 **Play Live Demo:** https://github.io
-- 💻 **Source Code:** https://github.com
+- 🎮 **Play Live Demo:** https://fa4910136-star.github.io/crypto-mind-3d/
+
+- 💻 **Source Code:** https://github.com/fa4910136-star/crypto-mind-3d
+
 - 📜 **License:** MIT License (100% Free & Open Source)
 
 ---
